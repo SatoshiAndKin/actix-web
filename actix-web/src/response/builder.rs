@@ -359,7 +359,7 @@ impl HttpResponseBuilder {
     ///
     /// `HttpResponseBuilder` can not be used after this call.
     pub fn json(&mut self, value: impl Serialize) -> HttpResponse {
-        match serde_json::to_string(&value) {
+        match sonic_rs::to_string(&value) {
             Ok(body) => {
                 let contains = if let Some(parts) = self.inner() {
                     parts.headers.contains_key(header::CONTENT_TYPE)
@@ -498,9 +498,9 @@ mod tests {
     }
 
     #[tokio::test(flavor = "local")]
-    async fn test_serde_json_in_body() {
+    async fn test_json_in_body() {
         let resp = HttpResponse::Ok()
-            .body(serde_json::to_vec(&serde_json::json!({ "test-key": "test-value" })).unwrap());
+            .body(sonic_rs::to_vec(&sonic_rs::json!({ "test-key": "test-value" })).unwrap());
 
         assert_eq!(
             body::to_bytes(resp.into_body()).await.unwrap().as_ref(),

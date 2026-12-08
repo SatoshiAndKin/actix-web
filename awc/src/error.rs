@@ -8,7 +8,7 @@ pub use actix_http::{
     StatusCode,
 };
 use derive_more::{Display, From};
-use serde_json::error::Error as JsonError;
+use sonic_rs::Error as JsonError;
 
 pub use crate::client::{ConnectError, FreezeRequestError, InvalidUrl, SendRequestError};
 
