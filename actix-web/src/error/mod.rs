@@ -7,8 +7,8 @@
 // See <https://github.com/rust-lang/rust/issues/83375>
 pub use actix_http::error::{ContentTypeError, DispatchError, HttpError, ParseError, PayloadError};
 use derive_more::{Display, Error, From};
-use sonic_rs::Error as JsonError;
 use serde_urlencoded::{de::Error as FormDeError, ser::Error as FormError};
+use sonic_rs::Error as JsonError;
 use url::ParseError as UrlParseError;
 
 use crate::http::StatusCode;
@@ -147,11 +147,7 @@ pub enum JsonPayloadError {
     Payload(PayloadError),
 }
 
-impl From<PayloadError> for JsonPayloadError {
-    fn from(err: PayloadError) -> Self {
-        Self::Payload(err)
-    }
-}
+impl_more::impl_enum_from!(PayloadError => JsonPayloadError::Payload);
 
 impl ResponseError for JsonPayloadError {
     fn status_code(&self) -> StatusCode {

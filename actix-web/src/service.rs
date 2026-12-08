@@ -290,6 +290,32 @@ impl ServiceRequest {
         self.req.conn_data()
     }
 
+    /// Returns request cookies with percent-decoded names and values using cookie (v0.18).
+    #[cfg(feature = "cookies-0_18")]
+    pub fn cookies_0_18(&self) -> Result<Vec<cookie_0_18::Cookie<'_>>, cookie_0_18::ParseError> {
+        self.req.cookies_0_18()
+    }
+
+    /// Returns request cookies with raw names and values using cookie (v0.18).
+    #[cfg(feature = "cookies-0_18")]
+    pub fn cookies_raw_0_18(
+        &self,
+    ) -> Result<Vec<cookie_0_18::Cookie<'_>>, cookie_0_18::ParseError> {
+        self.req.cookies_raw_0_18()
+    }
+
+    /// Returns the named request cookie with percent-decoded names and values using cookie (v0.18).
+    #[cfg(feature = "cookies-0_18")]
+    pub fn cookie_0_18(&self, name: &str) -> Option<cookie_0_18::Cookie<'_>> {
+        self.req.cookie_0_18(name)
+    }
+
+    /// Returns the named request cookie with raw names and values using cookie (v0.18).
+    #[cfg(feature = "cookies-0_18")]
+    pub fn cookie_raw_0_18(&self, name: &str) -> Option<cookie_0_18::Cookie<'_>> {
+        self.req.cookie_raw_0_18(name)
+    }
+
     /// Return request cookies.
     #[cfg(feature = "cookies")]
     #[inline]
@@ -734,7 +760,7 @@ mod tests {
         web, App,
     };
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_service() {
         let srv =
             init_service(
@@ -762,7 +788,7 @@ mod tests {
 
     // allow deprecated App::data
     #[allow(deprecated)]
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_service_data() {
         let srv = init_service(
             App::new()
@@ -803,7 +829,7 @@ mod tests {
         assert!(s.contains("x-test"));
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_services_macro() {
         let scoped = services![
             web::service("/scoped_test1").name("scoped_test1").finish(
@@ -841,7 +867,7 @@ mod tests {
         assert_eq!(resp.status(), http::StatusCode::OK);
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_services_vec() {
         let services = vec![
             web::resource("/test1").to(|| async { "test1" }),
@@ -877,7 +903,7 @@ mod tests {
         assert_eq!(resp.status(), http::StatusCode::OK);
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     #[should_panic(expected = "called `Option::unwrap()` on a `None` value")]
     async fn cloning_request_panics() {
         async fn index(_name: web::Path<(String,)>) -> &'static str {
