@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 3.11.1
+
+- Use the same request method and body when following a 301 or 302 redirect for methods other than `POST`, aligning with RFC 9110 and Fetch specs.
+
 ## 3.11.0
 
 - Add `Client::query()` method for constructing HTTP `QUERY` requests.

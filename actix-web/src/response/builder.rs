@@ -264,6 +264,12 @@ impl HttpResponseBuilder {
         }
     }
 
+    /// Appends a cookie (v0.18) Set-Cookie header.
+    #[cfg(feature = "cookies-0_18")]
+    pub fn cookie_0_18(&mut self, cookie: cookie_0_18::Cookie<'_>) -> &mut Self {
+        self.append_header((header::SET_COOKIE, cookie.to_string()))
+    }
+
     /// Returns a reference to the response-local data/extensions container.
     #[inline]
     pub fn extensions(&self) -> Ref<'_, Extensions> {
@@ -470,7 +476,7 @@ mod tests {
         assert_eq!(resp.headers().get(CONTENT_TYPE).unwrap(), "text/plain")
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_json() {
         let res = HttpResponse::Ok().json(vec!["v1", "v2", "v3"]);
         let ct = res.headers().get(CONTENT_TYPE).unwrap();
@@ -491,7 +497,7 @@ mod tests {
         assert_body_eq!(res, br#"["v1","v2","v3"]"#);
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_json_in_body() {
         let resp = HttpResponse::Ok()
             .body(sonic_rs::to_vec(&sonic_rs::json!({ "test-key": "test-value" })).unwrap());

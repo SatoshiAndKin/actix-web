@@ -515,13 +515,9 @@ impl Format {
 
             if let Some(key) = cap.get(2) {
                 results.push(match cap.get(3).unwrap().as_str() {
-                    "a" => {
-                        if key.as_str() == "r" {
-                            FormatText::RealIpRemoteAddr
-                        } else {
-                            unreachable!("regex and code mismatch")
-                        }
-                    }
+                    "a" if key.as_str() == "r" => FormatText::RealIpRemoteAddr,
+                    // only `%{r}a` is supported; keep other `%{..}a` sequences as literal text
+                    "a" => FormatText::Str(m.as_str().to_owned()),
                     "i" => FormatText::RequestHeader(HeaderName::try_from(key.as_str()).unwrap()),
                     "o" => FormatText::ResponseHeader(HeaderName::try_from(key.as_str()).unwrap()),
                     "e" => FormatText::EnvironHeader(key.as_str().to_owned()),
@@ -752,7 +748,7 @@ mod tests {
         HttpResponse,
     };
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_logger() {
         let srv = |req: ServiceRequest| {
             ready(Ok(req.into_response(
@@ -774,7 +770,7 @@ mod tests {
         let _res = srv.call(req).await;
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_logger_exclude_regex() {
         let srv = |req: ServiceRequest| {
             ready(Ok(req.into_response(
@@ -797,7 +793,7 @@ mod tests {
         let _res = srv.call(req).await.unwrap();
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_escape_percent() {
         let mut format = Format::new("%%{r}a");
 
@@ -830,7 +826,34 @@ mod tests {
         assert_eq!(s, "%{r}a");
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
+    async fn test_unknown_remote_addr_key() {
+        let mut format = Format::new("%{x}a %s");
+
+        let req = TestRequest::default().to_srv_request();
+        let now = OffsetDateTime::now_utc();
+        for unit in &mut format.0 {
+            unit.render_request(now, &req);
+        }
+
+        let req = TestRequest::default().to_http_request();
+        let res = ServiceResponse::new(req, HttpResponse::Ok().finish());
+        for unit in &mut format.0 {
+            unit.render_response(&res);
+        }
+
+        let entry_time = OffsetDateTime::now_utc();
+        let render = |fmt: &mut fmt::Formatter<'_>| {
+            for unit in &format.0 {
+                unit.render(fmt, 1024, entry_time)?;
+            }
+            Ok(())
+        };
+        let s = format!("{}", FormatDisplay(&render));
+        assert_eq!(s, "%{x}a 200");
+    }
+
+    #[tokio::test(flavor = "local")]
     async fn test_url_path() {
         let mut format = Format::new("%T %U");
         let req = TestRequest::default()
@@ -862,7 +885,7 @@ mod tests {
         assert!(s.contains("/test/route/yeah"));
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_default_format() {
         let mut format = Format::default();
 
@@ -899,7 +922,7 @@ mod tests {
         assert!(s.contains("ACTIX-WEB"));
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_request_time_format() {
         let mut format = Format::new("%t");
         let req = TestRequest::default().to_srv_request();
@@ -925,7 +948,7 @@ mod tests {
         assert!(s.contains(&now.format(&Rfc3339).unwrap()));
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_remote_addr_format() {
         let mut format = Format::new("%{r}a");
 
@@ -958,7 +981,7 @@ mod tests {
         assert!(s.contains("192.0.2.60"));
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_custom_closure_req_log() {
         let mut logger = Logger::new("test %{CUSTOM}xi")
             .custom_request_replace("CUSTOM", |_req: &ServiceRequest| -> String {
@@ -984,7 +1007,7 @@ mod tests {
         assert_eq!(log_output, "custom_log");
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_custom_closure_response_log() {
         let mut logger = Logger::new("test %{CUSTOM}xo").custom_response_replace(
             "CUSTOM",
@@ -1016,7 +1039,7 @@ mod tests {
         assert_eq!(log_output, "custom_log");
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_closure_logger_in_middleware() {
         let captured = "custom log replacement";
 

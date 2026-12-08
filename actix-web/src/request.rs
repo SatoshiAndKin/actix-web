@@ -468,6 +468,50 @@ impl HttpRequest {
         &self.inner.app_state
     }
 
+    /// Returns request cookies with percent-decoded names and values using cookie (v0.18).
+    #[cfg(feature = "cookies-0_18")]
+    pub fn cookies_0_18(&self) -> Result<Vec<cookie_0_18::Cookie<'_>>, cookie_0_18::ParseError> {
+        self.parse_cookies_0_18(cookie_0_18::Cookie::split_parse_encoded)
+    }
+
+    /// Returns request cookies with raw names and values using cookie (v0.18).
+    #[cfg(feature = "cookies-0_18")]
+    pub fn cookies_raw_0_18(
+        &self,
+    ) -> Result<Vec<cookie_0_18::Cookie<'_>>, cookie_0_18::ParseError> {
+        self.parse_cookies_0_18(cookie_0_18::Cookie::split_parse)
+    }
+
+    /// Returns the named request cookie with percent-decoded names and values using cookie (v0.18).
+    #[cfg(feature = "cookies-0_18")]
+    pub fn cookie_0_18(&self, name: &str) -> Option<cookie_0_18::Cookie<'_>> {
+        self.cookies_0_18()
+            .ok()?
+            .into_iter()
+            .find(|cookie| cookie.name() == name)
+    }
+
+    /// Returns the named request cookie with raw names and values using cookie (v0.18).
+    #[cfg(feature = "cookies-0_18")]
+    pub fn cookie_raw_0_18(&self, name: &str) -> Option<cookie_0_18::Cookie<'_>> {
+        self.cookies_raw_0_18()
+            .ok()?
+            .into_iter()
+            .find(|cookie| cookie.name() == name)
+    }
+
+    #[cfg(feature = "cookies-0_18")]
+    fn parse_cookies_0_18<'a>(
+        &'a self,
+        parse: impl Fn(&'a str) -> cookie_0_18::SplitCookies<'a>,
+    ) -> Result<Vec<cookie_0_18::Cookie<'a>>, cookie_0_18::ParseError> {
+        let mut cookies = Vec::new();
+        for header in self.headers().get_all(actix_http::header::COOKIE) {
+            cookies.extend(parse(str::from_utf8(header.as_bytes())?).flatten());
+        }
+        Ok(cookies)
+    }
+
     /// Load request cookies.
     ///
     /// The names and values of cookies are percent-decoded.
@@ -979,7 +1023,7 @@ mod tests {
         );
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_drop_http_request_pool() {
         let srv = init_service(
             App::new().service(web::resource("/").to(|req: HttpRequest| {
@@ -998,7 +1042,7 @@ mod tests {
         assert_eq!(resp.headers().get("pool_cap").unwrap(), "128");
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_request_dropped_after_service_does_not_reenter_pool() {
         struct State {
             _data: Arc<String>,
@@ -1033,7 +1077,7 @@ mod tests {
         assert!(weak_data.upgrade().is_none());
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_data() {
         let srv = init_service(App::new().app_data(10usize).service(web::resource("/").to(
             |req: HttpRequest| {
@@ -1066,7 +1110,7 @@ mod tests {
         assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_cascading_data() {
         #[allow(dead_code)]
         fn echo_usize(req: HttpRequest) -> HttpResponse {
@@ -1097,7 +1141,7 @@ mod tests {
         assert_eq!(body, Bytes::from_static(b"88"));
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_overwrite_data() {
         #[allow(dead_code)]
         fn echo_usize(req: HttpRequest) -> HttpResponse {
@@ -1128,7 +1172,7 @@ mod tests {
         assert_eq!(body, Bytes::from_static(b"1"));
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn test_app_data_dropped() {
         struct Tracker {
             pub dropped: bool,
@@ -1163,7 +1207,7 @@ mod tests {
         assert!(tracker.borrow().dropped);
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn extract_path_pattern() {
         let srv = init_service(
             App::new().service(
@@ -1192,7 +1236,7 @@ mod tests {
         assert_eq!(res.status(), StatusCode::OK);
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn extract_path_pattern_with_guards() {
         let srv = init_service(
             App::new().service(
@@ -1230,7 +1274,7 @@ mod tests {
         assert_eq!(res.status(), StatusCode::OK);
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn extract_path_pattern_complex() {
         let srv = init_service(
             App::new()
@@ -1266,7 +1310,7 @@ mod tests {
         assert_eq!(res.status(), StatusCode::OK);
     }
 
-    #[actix_rt::test]
+    #[tokio::test(flavor = "local")]
     async fn url_for_closest_named_resource() {
         // we mount the route named 'nested' on 2 different scopes, 'a' and 'b'
         let srv = test::init_service(
