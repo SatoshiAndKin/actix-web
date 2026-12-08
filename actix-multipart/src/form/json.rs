@@ -52,7 +52,7 @@ where
 
             let bytes = Bytes::read_field(req, field, limits).await?;
 
-            Ok(Json(serde_json::from_slice(bytes.data.as_ref()).map_err(
+            Ok(Json(sonic_rs::from_slice(bytes.data.as_ref()).map_err(
                 |err| MultipartError::Field {
                     name: form_field_name,
                     source: config.map_error(req, JsonFieldError::Deserialize(err)),
@@ -67,7 +67,7 @@ where
 pub enum JsonFieldError {
     /// Deserialize error.
     #[display("Json deserialize error: {}", _0)]
-    Deserialize(serde_json::Error),
+    Deserialize(sonic_rs::Error),
 
     /// Content type error.
     #[display("Field Content-Type is not application/json")]

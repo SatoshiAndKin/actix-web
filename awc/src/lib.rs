@@ -35,7 +35,7 @@
 //! ```no_run
 //! # #[actix_rt::main]
 //! # async fn main() -> Result<(), awc::error::SendRequestError> {
-//! let request = serde_json::json!({
+//! let request = sonic_rs::json!({
 //!     "lang": "rust",
 //!     "body": "json"
 //! });

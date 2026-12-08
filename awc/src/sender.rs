@@ -32,7 +32,7 @@ use crate::{
 pub(crate) enum PrepForSendingError {
     Url(InvalidUrl),
     Http(HttpError),
-    Json(serde_json::Error),
+    Json(sonic_rs::Error),
     Form(serde_urlencoded::ser::Error),
 }
 
@@ -214,7 +214,7 @@ impl RequestSender {
         config: &ClientConfig,
         value: impl Serialize,
     ) -> SendClientRequest {
-        let body = match serde_json::to_string(&value) {
+        let body = match sonic_rs::to_string(&value) {
             Ok(body) => body,
             Err(err) => return PrepForSendingError::Json(err).into(),
         };

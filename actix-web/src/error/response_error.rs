@@ -72,7 +72,7 @@ impl ResponseError for serde::de::value::Error {
     }
 }
 
-impl ResponseError for serde_json::Error {}
+impl ResponseError for sonic_rs::Error {}
 
 impl ResponseError for serde_urlencoded::ser::Error {}
 
