@@ -119,7 +119,7 @@ impl<T: Serialize> Responder for Json<T> {
     type Body = EitherBody<String>;
 
     fn respond_to(self, _: &HttpRequest) -> HttpResponse<Self::Body> {
-        match serde_json::to_string(&self.0) {
+        match sonic_rs::to_string(&self.0) {
             Ok(body) => match HttpResponse::Ok()
                 .content_type(mime::APPLICATION_JSON)
                 .message_body(body)
@@ -435,7 +435,7 @@ impl<T: DeserializeOwned> Future for JsonBody<T> {
                         }
                     }
                     None => {
-                        let json = serde_json::from_slice::<T>(buf)
+                        let json = sonic_rs::from_slice::<T>(buf)
                             .map_err(JsonPayloadError::Deserialize)?;
                         return Poll::Ready(Ok(json));
                     }
@@ -512,7 +512,7 @@ mod tests {
                 let msg = MyObject {
                     name: "invalid request".to_string(),
                 };
-                let resp = HttpResponse::BadRequest().body(serde_json::to_string(&msg).unwrap());
+                let resp = HttpResponse::BadRequest().body(sonic_rs::to_string(&msg).unwrap());
                 InternalError::from_response(err, resp).into()
             }))
             .to_http_parts();
@@ -522,7 +522,7 @@ mod tests {
         assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
 
         let body = body::to_bytes(resp.into_body()).await.unwrap();
-        let msg: MyObject = serde_json::from_slice(&body).unwrap();
+        let msg: MyObject = sonic_rs::from_slice(&body).unwrap();
         assert_eq!(msg.name, "invalid request");
     }
 

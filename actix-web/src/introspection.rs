@@ -513,13 +513,13 @@ impl IntrospectionTree {
     pub fn report_as_json(&self) -> String {
         warn_release_mode_once();
         let report_items: Vec<IntrospectionReportItem> = (&self.root).into();
-        serde_json::to_string_pretty(&report_items).unwrap()
+        sonic_rs::to_string_pretty(&report_items).unwrap()
     }
 
     /// Returns a JSON report of external resources.
     pub fn report_externals_as_json(&self) -> String {
         warn_release_mode_once();
-        serde_json::to_string_pretty(&self.externals).unwrap()
+        sonic_rs::to_string_pretty(&self.externals).unwrap()
     }
 }
 

@@ -1,6 +1,7 @@
 #![cfg(feature = "experimental-introspection")]
 
 use actix_web::{guard, test, web, App, HttpResponse};
+use sonic_rs::{JsonContainerTrait, JsonValueTrait};
 
 async fn introspection_handler(
     tree: web::Data<actix_web::introspection::IntrospectionTree>,
@@ -18,14 +19,14 @@ async fn externals_handler(
         .body(tree.report_externals_as_json())
 }
 
-fn find_item<'a>(items: &'a [serde_json::Value], path: &str) -> &'a serde_json::Value {
+fn find_item<'a>(items: &'a [sonic_rs::Value], path: &str) -> &'a sonic_rs::Value {
     items
         .iter()
         .find(|item| item.get("full_path").and_then(|v| v.as_str()) == Some(path))
         .unwrap_or_else(|| panic!("Missing route for {path}"))
 }
 
-fn find_external<'a>(items: &'a [serde_json::Value], name: &str) -> &'a serde_json::Value {
+fn find_external<'a>(items: &'a [sonic_rs::Value], name: &str) -> &'a sonic_rs::Value {
     items
         .iter()
         .find(|item| item.get("name").and_then(|v| v.as_str()) == Some(name))
@@ -67,8 +68,8 @@ async fn introspection_report_includes_details_and_metadata() {
     assert!(resp.status().is_success());
 
     let body = test::read_body(resp).await;
-    let items: Vec<serde_json::Value> =
-        serde_json::from_slice(&body).expect("Invalid introspection json");
+    let items: Vec<sonic_rs::Value> =
+        sonic_rs::from_slice(&body).expect("Invalid introspection json");
 
     let alpha = find_item(&items, "/alpha");
     let patterns = alpha
@@ -136,8 +137,8 @@ async fn introspection_report_includes_details_and_metadata() {
     assert!(resp.status().is_success());
 
     let body = test::read_body(resp).await;
-    let externals: Vec<serde_json::Value> =
-        serde_json::from_slice(&body).expect("Invalid externals json");
+    let externals: Vec<sonic_rs::Value> =
+        sonic_rs::from_slice(&body).expect("Invalid externals json");
 
     let app_external = find_external(&externals, "app-external");
     let app_patterns = app_external

@@ -50,7 +50,7 @@ allowed_external_types = [
   "mime::*",
   "openssl::*",
   "rustls::*",
-  "serde_json::*",
+  "sonic_rs::*",
   "serde_urlencoded::*",
   "serde::*",
   "tokio::*",
@@ -158,7 +158,7 @@ pin-project-lite = "0.2.7"
 regex = { version = "1.5.5", optional = true }
 regex-lite = "0.1"
 serde = "1.0"
-serde_json = "1.0"
+sonic-rs = "0.5.12"
 serde_urlencoded = "0.7"
 smallvec = "1.6.1"
 socket2 = "0.6"
