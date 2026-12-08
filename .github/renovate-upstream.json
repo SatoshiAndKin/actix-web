@@ -32,6 +32,6 @@
     "Preserve the Sonic JSON changes and run the affected tests before updating downstream pins."
   ],
   "baseBranchPatterns": [
-    "release/actix-web-4.19.0"
+    "main"
   ]
 }

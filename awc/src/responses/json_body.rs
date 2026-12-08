@@ -107,7 +107,7 @@ where
             .map_err(JsonPayloadError::Payload)?;
 
         let body = ready!(this.body.as_pin_mut().unwrap().poll(cx))?;
-        Poll::Ready(serde_json::from_slice::<T>(&body).map_err(JsonPayloadError::from))
+        Poll::Ready(sonic_rs::from_slice::<T>(&body).map_err(JsonPayloadError::from))
     }
 }
 

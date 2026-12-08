@@ -275,7 +275,7 @@ where
     let body = try_read_body(res)
         .await
         .map_err(Into::<Box<dyn StdError>>::into)?;
-    serde_json::from_slice(&body).map_err(Into::<Box<dyn StdError>>::into)
+    sonic_rs::from_slice(&body).map_err(Into::<Box<dyn StdError>>::into)
 }
 
 /// Helper function that returns a deserialized response body of a TestRequest

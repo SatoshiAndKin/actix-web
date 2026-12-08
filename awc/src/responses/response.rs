@@ -194,7 +194,7 @@ where
     /// # async fn async_ctx() -> Result<(), Box<dyn std::error::Error>> {
     /// let client = Client::default();
     /// let mut res = client.get("https://httpbin.org/json").send().await?;
-    /// let val = res.json::<serde_json::Value>().await?;
+    /// let val = res.json::<sonic_rs::Value>().await?;
     /// assert!(val.is_object());
     /// # Ok(())
     /// # }
