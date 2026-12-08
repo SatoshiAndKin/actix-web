@@ -45,6 +45,7 @@ workflows:
         - 'nicknovitski/nix-develop@v1.2.1'
         - 'nixbuild/nix-quick-install-action@v36'
         - 'release-plz/action@v0.5.148'
+    '.github/workflows/renovate-upstream.yml': []
     '.github/workflows/semver-checks.yml':
         - 'actions-rust-lang/setup-rust-toolchain@v2.0.1'
         - 'taiki-e/install-action@v2.90.11'
