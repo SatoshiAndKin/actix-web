@@ -1,9 +1,9 @@
 # This workflow is managed by gh actions-lock.
 
-name: CI (post-merge)
+name: CI (nightly)
 
 on:
-  push:
+  pull_request:
     branches: [main]
 
 permissions:

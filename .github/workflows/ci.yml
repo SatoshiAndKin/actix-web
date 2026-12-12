@@ -7,9 +7,6 @@ on:
     types: [opened, synchronize, reopened]
   merge_group:
     types: [checks_requested]
-  push:
-    branches: [main]
-
 permissions:
   contents: read
 
