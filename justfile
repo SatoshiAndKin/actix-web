@@ -62,7 +62,7 @@ test-msrv: downgrade-for-msrv
 
 # Test workspace docs.
 test-docs: && doc
-    cargo {{ toolchain }} test --doc --workspace {{ all_crate_features }} --no-fail-fast -- --nocapture
+    cargo {{ toolchain }} test --doc --workspace {{ all_crate_features }} -- --nocapture
 
 # Test workspace.
 test-all: test test-docs
