@@ -23,13 +23,13 @@ jobs:
     needs: read_msrv
 
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         # prettier-ignore
         target:
-          - { name: Linux, os: blacksmith-2vcpu-ubuntu-2404, triple: x86_64-unknown-linux-gnu }
-          - { name: macOS, os: blacksmith-6vcpu-macos-latest, triple: x86_64-apple-darwin }
-          - { name: Windows, os: blacksmith-2vcpu-windows-2025, triple: x86_64-pc-windows-msvc }
+          - { name: Linux, os: ubuntu-24.04, triple: x86_64-unknown-linux-gnu }
+          - { name: macOS, os: macos-15-intel, triple: x86_64-apple-darwin }
+          - { name: Windows, os: windows-2025, triple: x86_64-pc-windows-msvc }
         version:
           - { name: msrv, version: "${{ needs.read_msrv.outputs.msrv }}" }
           - { name: stable, version: stable }
@@ -69,7 +69,7 @@ jobs:
           toolchain: ${{ matrix.version.version }}
 
       - name: Install just, cargo-hack, cargo-nextest, cargo-ci-cache-clean
-        uses: taiki-e/install-action@v2.90.11
+        uses: taiki-e/install-action@v2.90.19
         with:
           tool: just,cargo-hack,cargo-nextest,cargo-ci-cache-clean
 
@@ -92,7 +92,7 @@ jobs:
 
   rustdoc:
     name: doc tests
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     steps:
       - uses: useblacksmith/checkout@v1.8.3
         with:
