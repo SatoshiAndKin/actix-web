@@ -27,6 +27,7 @@ workflows:
         - 'useblacksmith/checkout@v1.8.3'
     '.github/workflows/coverage.yml':
         - 'actions-rust-lang/setup-rust-toolchain@v2.0.1'
+        - 'actions/upload-artifact@v7.0.2'
         - 'actions/upload-code-coverage@v1.4.4'
         - 'taiki-e/install-action@v2.90.11'
         - 'useblacksmith/checkout@v1.8.3'
