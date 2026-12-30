@@ -192,6 +192,8 @@ where
     /// # use awc::Client;
     /// # #[actix_rt::main]
     /// # async fn async_ctx() -> Result<(), Box<dyn std::error::Error>> {
+    /// use sonic_rs::JsonValueTrait;
+    ///
     /// let client = Client::default();
     /// let mut res = client.get("https://httpbin.org/json").send().await?;
     /// let val = res.json::<sonic_rs::Value>().await?;
