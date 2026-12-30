@@ -16,12 +16,14 @@ workflows:
         - 'ilammy/setup-nasm@v1.5.2'
         - 'rui314/setup-mold@v1'
         - 'taiki-e/install-action@v2.90.11'
+        - 'taiki-e/install-action@v2.90.19'
         - 'useblacksmith/checkout@v1.8.3'
     '.github/workflows/ci.yml':
         - 'actions-rust-lang/setup-rust-toolchain@v2.0.1'
         - 'ilammy/setup-nasm@v1.5.2'
         - 'rui314/setup-mold@v1'
         - 'taiki-e/install-action@v2.90.11'
+        - 'taiki-e/install-action@v2.90.19'
         - 'useblacksmith/checkout@v1.8.3'
     '.github/workflows/coverage.yml':
         - 'actions-rust-lang/setup-rust-toolchain@v2.0.1'
@@ -180,6 +182,11 @@ dependencies:
     'taiki-e/install-action@v2.90.11':
         ref: 'v2.90.11'
         commit: 'sha1-073e1fd0bc889c9aee68dbaaa927cde1b5653a83'
+        owner_id: 43724913
+        repo_id: 442947557
+    'taiki-e/install-action@v2.90.19':
+        ref: 'v2.90.19'
+        commit: 'sha1-b1bff72f9b577aab3eca17ec2d85fb5926c2c457'
         owner_id: 43724913
         repo_id: 442947557
     'useblacksmith/checkout@v1.8.3':
