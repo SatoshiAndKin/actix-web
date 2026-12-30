@@ -20,9 +20,9 @@ jobs:
       matrix:
         # prettier-ignore
         target:
-          - { name: Linux, os: blacksmith-2vcpu-ubuntu-2404, triple: x86_64-unknown-linux-gnu }
-          - { name: macOS, os: blacksmith-6vcpu-macos-latest, triple: x86_64-apple-darwin }
-          - { name: Windows, os: blacksmith-2vcpu-windows-2025, triple: x86_64-pc-windows-msvc }
+          - { name: Linux, os: ubuntu-24.04, triple: x86_64-unknown-linux-gnu }
+          - { name: macOS, os: macos-15-intel, triple: x86_64-apple-darwin }
+          - { name: Windows, os: windows-2025, triple: x86_64-pc-windows-msvc }
         version:
           - { name: nightly, version: nightly }
 
@@ -81,7 +81,7 @@ jobs:
         partition: [1/8, 2/8, 3/8, 4/8, 5/8, 6/8, 7/8, 8/8]
 
     name: Verify Feature Combinations (${{ matrix.partition }})
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: useblacksmith/checkout@v1.8.3
