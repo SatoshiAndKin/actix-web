@@ -8,15 +8,13 @@ use actix_http::{
     header::HeaderMap,
     Extensions, Response, ResponseHead, StatusCode,
 };
-#[cfg(any(feature = "cookies", feature = "cookies-0_18"))]
+#[cfg(feature = "cookies")]
 use actix_http::{
     error::HttpError,
     header::{self, HeaderValue},
 };
 #[cfg(feature = "cookies")]
 use cookie::Cookie;
-#[cfg(all(feature = "cookies-0_18", not(feature = "cookies")))]
-use cookie_0_18::Cookie;
 
 use crate::{error::Error, HttpRequest, HttpResponseBuilder, Responder};
 
@@ -106,29 +104,23 @@ impl<B> HttpResponse<B> {
 
     /// Iterates over the response cookies that cookie (v0.18) can parse.
     #[cfg(feature = "cookies-0_18")]
-    pub fn cookies_0_18(&self) -> impl Iterator<Item = cookie_0_18::Cookie<'_>> {
-        self.headers()
-            .get_all(header::SET_COOKIE)
-            .filter_map(|header| cookie_0_18::Cookie::parse_encoded(header.to_str().ok()?).ok())
+    pub fn cookies_0_18(&self) -> impl Iterator<Item = cookie::Cookie<'_>> {
+        self.cookies()
     }
 
     /// Appends a cookie (v0.18) Set-Cookie header.
     #[cfg(feature = "cookies-0_18")]
-    pub fn add_cookie_0_18(&mut self, cookie: &cookie_0_18::Cookie<'_>) -> Result<(), HttpError> {
-        let value = HeaderValue::from_str(&cookie.to_string())?;
-        self.headers_mut().append(header::SET_COOKIE, value);
-        Ok(())
+    pub fn add_cookie_0_18(&mut self, cookie: &cookie::Cookie<'_>) -> Result<(), HttpError> {
+        self.add_cookie(cookie)
     }
 
     /// Appends a removal cookie with the given name, path, and domain using cookie (v0.18).
     #[cfg(feature = "cookies-0_18")]
     pub fn add_removal_cookie_0_18(
         &mut self,
-        cookie: &cookie_0_18::Cookie<'_>,
+        cookie: &cookie::Cookie<'_>,
     ) -> Result<(), HttpError> {
-        let mut cookie = cookie.clone();
-        cookie.make_removal();
-        self.add_cookie_0_18(&cookie)
+        self.add_removal_cookie(cookie)
     }
 
     /// Get an iterator for the cookies set by this response.
@@ -181,17 +173,8 @@ impl<B> HttpResponse<B> {
     ///
     /// Returns the number of cookies removed.
     ///
-    /// To remove a cookie stored by the client, send a removal cookie.
-    ///
-    #[cfg(any(feature = "cookies", feature = "cookies-0_18"))]
-    #[cfg_attr(
-        feature = "cookies",
-        doc = "- For cookie (v0.16), use [`add_removal_cookie()`](Self::add_removal_cookie)."
-    )]
-    #[cfg_attr(
-        feature = "cookies-0_18",
-        doc = "- For cookie (v0.18), use [`add_removal_cookie_0_18()`](Self::add_removal_cookie_0_18)."
-    )]
+    /// To remove a cookie stored by the client, use [`Self::add_removal_cookie`].
+    #[cfg(feature = "cookies")]
     pub fn del_cookie(&mut self, name: &str) -> usize {
         let headers = self.headers_mut();
 

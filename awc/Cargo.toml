@@ -19,9 +19,6 @@ edition = "2021"
 features = [
     "cookies",
     "openssl",
-    "rustls-0_20",
-    "rustls-0_21",
-    "rustls-0_22-webpki-roots",
     "rustls-0_23-webpki-roots",
     "compress-brotli",
     "compress-gzip",
@@ -55,20 +52,15 @@ default = ["compress-brotli", "compress-gzip", "compress-zstd", "cookies"]
 # TLS via OpenSSL
 openssl = ["tls-openssl", "actix-tls/openssl"]
 
-# TLS via Rustls v0.20
-rustls = ["rustls-0_20"]
-# TLS via Rustls v0.20
-rustls-0_20 = ["tls-rustls-0_20", "actix-tls/rustls-0_20"]
-# TLS via Rustls v0.21
-rustls-0_21 = ["tls-rustls-0_21", "actix-tls/rustls-0_21"]
-# TLS via Rustls v0.22 (WebPKI roots)
-rustls-0_22-webpki-roots = ["tls-rustls-0_22", "actix-tls/rustls-0_22-webpki-roots"]
-# TLS via Rustls v0.22 (Native roots)
-rustls-0_22-native-roots = ["tls-rustls-0_22", "actix-tls/rustls-0_22-native-roots"]
+# TLS via Rustls v0.23
+rustls = ["rustls-0_23-webpki-roots", "tls-rustls-0_23/aws_lc_rs"]
+
 # TLS via Rustls v0.23
 rustls-0_23 = ["tls-rustls-0_23", "actix-tls/rustls-0_23"]
+
 # TLS via Rustls v0.23 (WebPKI roots)
 rustls-0_23-webpki-roots = ["rustls-0_23", "actix-tls/rustls-0_23-webpki-roots"]
+
 # TLS via Rustls v0.23 (Native roots)
 rustls-0_23-native-roots = ["rustls-0_23", "actix-tls/rustls-0_23-native-roots"]
 
@@ -124,13 +116,10 @@ sonic-rs = "0.5.12"
 serde_urlencoded = "0.7"
 tokio = { version = "1.51", features = ["sync"] }
 
-cookie = { version = "0.16", features = ["percent-encode"], optional = true }
+cookie = { version = "0.18.3", features = ["percent-encode"], optional = true }
 
 tls-openssl = { package = "openssl", version = "0.10.55", optional = true }
-tls-rustls-0_20 = { package = "rustls", version = "0.20", optional = true, features = ["dangerous_configuration"] }
-tls-rustls-0_21 = { package = "rustls", version = "0.21", optional = true, features = ["dangerous_configuration"] }
-tls-rustls-0_22 = { package = "rustls", version = "0.22", optional = true }
-tls-rustls-0_23 = { package = "rustls", version = "0.23", optional = true, default-features = false }
+tls-rustls-0_23 = { package = "rustls", version = "0.23.46", optional = true, default-features = false }
 
 hickory-resolver = { version = "0.26.1", optional = true, features = ["system-config", "tokio"] }
 
@@ -154,7 +143,7 @@ rustls-pki-types = "1.13.1"
 rustls-platform-verifier = "0.5"
 tokio = { version = "1.51", features = ["rt-multi-thread", "macros"] }
 zstd = "0.14"
-tls-rustls-0_23 = { package = "rustls", version = "0.23" } # add rustls 0.23 with default features to make aws_lc_rs work in tests
+tls-rustls-0_23 = { package = "rustls", version = "0.23.46" } # add rustls 0.23 with default features to make aws_lc_rs work in tests
 
 [[example]]
 name = "client"

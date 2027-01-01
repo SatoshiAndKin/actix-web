@@ -138,12 +138,6 @@ where
         StreamType::Tcp => false,
         #[cfg(feature = "openssl")]
         StreamType::Openssl(_) => true,
-        #[cfg(feature = "rustls-0_20")]
-        StreamType::Rustls020(_) => true,
-        #[cfg(feature = "rustls-0_21")]
-        StreamType::Rustls021(_) => true,
-        #[cfg(feature = "rustls-0_22")]
-        StreamType::Rustls022(_) => true,
         #[cfg(feature = "rustls-0_23")]
         StreamType::Rustls023(_) => true,
     };
@@ -246,132 +240,6 @@ where
                             .client_request_timeout(timeout)
                             .finish(map_config(fac, move |_| app_cfg.clone()))
                             .openssl(acceptor.clone())
-                    }),
-                },
-                #[cfg(feature = "rustls-0_20")]
-                StreamType::Rustls020(config) => match cfg.tp {
-                    HttpVer::Http1 => builder.listen("test", tcp, move || {
-                        let app_cfg =
-                            AppConfig::__priv_test_new(false, local_addr.to_string(), local_addr);
-
-                        let fac = factory()
-                            .into_factory()
-                            .map_err(|err| err.into().error_response());
-
-                        HttpService::build()
-                            .client_request_timeout(timeout)
-                            .h1(map_config(fac, move |_| app_cfg.clone()))
-                            .rustls(config.clone())
-                    }),
-                    HttpVer::Http2 => builder.listen("test", tcp, move || {
-                        let app_cfg =
-                            AppConfig::__priv_test_new(false, local_addr.to_string(), local_addr);
-
-                        let fac = factory()
-                            .into_factory()
-                            .map_err(|err| err.into().error_response());
-
-                        HttpService::build()
-                            .client_request_timeout(timeout)
-                            .h2(map_config(fac, move |_| app_cfg.clone()))
-                            .rustls(config.clone())
-                    }),
-                    HttpVer::Both => builder.listen("test", tcp, move || {
-                        let app_cfg =
-                            AppConfig::__priv_test_new(false, local_addr.to_string(), local_addr);
-
-                        let fac = factory()
-                            .into_factory()
-                            .map_err(|err| err.into().error_response());
-
-                        HttpService::build()
-                            .client_request_timeout(timeout)
-                            .finish(map_config(fac, move |_| app_cfg.clone()))
-                            .rustls(config.clone())
-                    }),
-                },
-                #[cfg(feature = "rustls-0_21")]
-                StreamType::Rustls021(config) => match cfg.tp {
-                    HttpVer::Http1 => builder.listen("test", tcp, move || {
-                        let app_cfg =
-                            AppConfig::__priv_test_new(false, local_addr.to_string(), local_addr);
-
-                        let fac = factory()
-                            .into_factory()
-                            .map_err(|err| err.into().error_response());
-
-                        HttpService::build()
-                            .client_request_timeout(timeout)
-                            .h1(map_config(fac, move |_| app_cfg.clone()))
-                            .rustls_021(config.clone())
-                    }),
-                    HttpVer::Http2 => builder.listen("test", tcp, move || {
-                        let app_cfg =
-                            AppConfig::__priv_test_new(false, local_addr.to_string(), local_addr);
-
-                        let fac = factory()
-                            .into_factory()
-                            .map_err(|err| err.into().error_response());
-
-                        HttpService::build()
-                            .client_request_timeout(timeout)
-                            .h2(map_config(fac, move |_| app_cfg.clone()))
-                            .rustls_021(config.clone())
-                    }),
-                    HttpVer::Both => builder.listen("test", tcp, move || {
-                        let app_cfg =
-                            AppConfig::__priv_test_new(false, local_addr.to_string(), local_addr);
-
-                        let fac = factory()
-                            .into_factory()
-                            .map_err(|err| err.into().error_response());
-
-                        HttpService::build()
-                            .client_request_timeout(timeout)
-                            .finish(map_config(fac, move |_| app_cfg.clone()))
-                            .rustls_021(config.clone())
-                    }),
-                },
-                #[cfg(feature = "rustls-0_22")]
-                StreamType::Rustls022(config) => match cfg.tp {
-                    HttpVer::Http1 => builder.listen("test", tcp, move || {
-                        let app_cfg =
-                            AppConfig::__priv_test_new(false, local_addr.to_string(), local_addr);
-
-                        let fac = factory()
-                            .into_factory()
-                            .map_err(|err| err.into().error_response());
-
-                        HttpService::build()
-                            .client_request_timeout(timeout)
-                            .h1(map_config(fac, move |_| app_cfg.clone()))
-                            .rustls_0_22(config.clone())
-                    }),
-                    HttpVer::Http2 => builder.listen("test", tcp, move || {
-                        let app_cfg =
-                            AppConfig::__priv_test_new(false, local_addr.to_string(), local_addr);
-
-                        let fac = factory()
-                            .into_factory()
-                            .map_err(|err| err.into().error_response());
-
-                        HttpService::build()
-                            .client_request_timeout(timeout)
-                            .h2(map_config(fac, move |_| app_cfg.clone()))
-                            .rustls_0_22(config.clone())
-                    }),
-                    HttpVer::Both => builder.listen("test", tcp, move || {
-                        let app_cfg =
-                            AppConfig::__priv_test_new(false, local_addr.to_string(), local_addr);
-
-                        let fac = factory()
-                            .into_factory()
-                            .map_err(|err| err.into().error_response());
-
-                        HttpService::build()
-                            .client_request_timeout(timeout)
-                            .finish(map_config(fac, move |_| app_cfg.clone()))
-                            .rustls_0_22(config.clone())
                     }),
                 },
                 #[cfg(feature = "rustls-0_23")]
@@ -493,12 +361,6 @@ enum StreamType {
     Tcp,
     #[cfg(feature = "openssl")]
     Openssl(openssl::ssl::SslAcceptor),
-    #[cfg(feature = "rustls-0_20")]
-    Rustls020(tls_rustls_0_20::ServerConfig),
-    #[cfg(feature = "rustls-0_21")]
-    Rustls021(tls_rustls_0_21::ServerConfig),
-    #[cfg(feature = "rustls-0_22")]
-    Rustls022(tls_rustls_0_22::ServerConfig),
     #[cfg(feature = "rustls-0_23")]
     Rustls023(tls_rustls_0_23::ServerConfig),
 }
@@ -558,41 +420,10 @@ impl TestServerConfig {
         self
     }
 
-    #[doc(hidden)]
-    #[deprecated(note = "Renamed to `rustls_0_20()`.")]
-    #[cfg(feature = "rustls-0_20")]
-    pub fn rustls(mut self, config: tls_rustls_0_20::ServerConfig) -> Self {
-        self.stream = StreamType::Rustls020(config);
-        self
-    }
-
-    /// Accepts secure connections via Rustls v0.20.
-    #[cfg(feature = "rustls-0_20")]
-    pub fn rustls_0_20(mut self, config: tls_rustls_0_20::ServerConfig) -> Self {
-        self.stream = StreamType::Rustls020(config);
-        self
-    }
-
-    #[doc(hidden)]
-    #[deprecated(note = "Renamed to `rustls_0_21()`.")]
-    #[cfg(feature = "rustls-0_21")]
-    pub fn rustls_021(mut self, config: tls_rustls_0_21::ServerConfig) -> Self {
-        self.stream = StreamType::Rustls021(config);
-        self
-    }
-
-    /// Accepts secure connections via Rustls v0.21.
-    #[cfg(feature = "rustls-0_21")]
-    pub fn rustls_0_21(mut self, config: tls_rustls_0_21::ServerConfig) -> Self {
-        self.stream = StreamType::Rustls021(config);
-        self
-    }
-
-    /// Accepts secure connections via Rustls v0.22.
-    #[cfg(feature = "rustls-0_22")]
-    pub fn rustls_0_22(mut self, config: tls_rustls_0_22::ServerConfig) -> Self {
-        self.stream = StreamType::Rustls022(config);
-        self
+    /// Accepts secure connections via Rustls v0.23.
+    #[cfg(feature = "rustls")]
+    pub fn rustls(self, config: tls_rustls_0_23::ServerConfig) -> Self {
+        self.rustls_0_23(config)
     }
 
     /// Accepts secure connections via Rustls v0.23.

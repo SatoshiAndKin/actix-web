@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use Rustls 0.23 through `rustls` or `rustls-0_23`. Remove the Rustls 0.20, 0.21, and 0.22 test-server configuration methods.
+
 ## 0.1.6
 
 - Add `TestServer::query()` method for issuing HTTP `QUERY` requests.

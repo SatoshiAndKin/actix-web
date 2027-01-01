@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Use Cookie 0.18 for `cookies` and the `actix_web::cookie` re-export. The `cookies-0_18` aliases use the same types. `Cookie::build` now accepts a name/value pair as a tuple.
+- Use Rustls 0.23 for `rustls`, `bind_rustls()`, and `listen_rustls()`. Remove the Rustls 0.20, 0.21, and 0.22 feature-specific APIs.
+
 - Add opt-in `Acceptable::match_structured_suffix(bool)` so structured syntax suffixes such as `application/problem+json` can match an `application/json` guard.
 
 ## 4.21.0
