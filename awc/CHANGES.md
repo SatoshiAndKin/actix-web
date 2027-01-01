@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Use Cookie 0.18 for `cookies` and `awc::cookie`. `Cookie::build` now accepts a name/value pair as a tuple.
+- Use Rustls 0.23 and WebPKI roots for `rustls`. Remove the Rustls 0.20, 0.21, and 0.22 connector options.
+
 ## 3.11.1
 
 - Use the same request method and body when following a 301 or 302 redirect for methods other than `POST`, aligning with RFC 9110 and Fetch specs.

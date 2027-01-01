@@ -21,9 +21,6 @@ features = [
   "http2",
   "ws",
   "openssl",
-  "rustls-0_20",
-  "rustls-0_21",
-  "rustls-0_22",
   "rustls-0_23",
   "compress-brotli",
   "compress-gzip",
@@ -63,20 +60,11 @@ ws = ["dep:local-channel", "dep:base64", "dep:rand", "dep:sha1"]
 # TLS via OpenSSL
 openssl = ["__tls", "actix-tls/accept", "actix-tls/openssl"]
 
-# TLS via Rustls v0.20
-rustls = ["__tls", "rustls-0_20"]
-
-# TLS via Rustls v0.20
-rustls-0_20 = ["__tls", "actix-tls/accept", "actix-tls/rustls-0_20"]
-
-# TLS via Rustls v0.21
-rustls-0_21 = ["__tls", "actix-tls/accept", "actix-tls/rustls-0_21"]
-
-# TLS via Rustls v0.22
-rustls-0_22 = ["__tls", "actix-tls/accept", "actix-tls/rustls-0_22"]
+# TLS via Rustls v0.23
+rustls = ["rustls-0_23"]
 
 # TLS via Rustls v0.23
-rustls-0_23 = ["__tls", "actix-tls/accept", "actix-tls/rustls-0_23"]
+rustls-0_23 = ["__tls", "dep:tls-rustls_023", "actix-tls/accept", "actix-tls/rustls-0_23"]
 
 # Compression codecs
 compress-brotli = ["__compress", "dep:brotli", "dep:brotli-decompressor"]
@@ -128,6 +116,7 @@ sha1 = { version = "0.11", optional = true }
 
 # openssl/rustls
 actix-tls = { version = "3.4", default-features = false, optional = true }
+tls-rustls_023 = { package = "rustls", version = "0.23.46", default-features = false, optional = true }
 
 # compress-*
 brotli = { version = "9", optional = true }
@@ -158,7 +147,7 @@ serde = { version = "1", features = ["derive"] }
 sonic-rs = "0.5.12"
 static_assertions = "1"
 tls-openssl = { package = "openssl", version = "0.10.55" }
-tls-rustls_023 = { package = "rustls", version = "0.23" }
+tls-rustls_023 = { package = "rustls", version = "0.23.46" }
 tokio = { version = "1.51", features = ["net", "rt", "macros", "sync", "time"] }
 tokio-test = "0.4"
 tokio-util = { version = "0.7.16", features = ["io", "codec", "time"] }

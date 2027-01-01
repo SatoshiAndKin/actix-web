@@ -47,15 +47,15 @@ fn response_cookie_attributes() {
 
 #[cfg(feature = "cookies")]
 #[test]
-fn both_cookie_versions_share_headers() {
-    use actix_web::cookie::Cookie as LegacyCookie;
+fn versioned_cookie_aliases_share_headers() {
+    use actix_web::cookie::Cookie as DefaultCookie;
 
     let req = TestRequest::default()
-        .cookie(LegacyCookie::new("first", "legacy"))
+        .cookie(DefaultCookie::new("first", "legacy"))
         .cookie_0_18(Cookie::new("second", "current"))
-        .cookie(LegacyCookie::new("third", "other"))
+        .cookie(DefaultCookie::new("third", "other"))
         .cookie_0_18(Cookie::new("first", "replacement"))
-        .cookie(LegacyCookie::new("second", "replacement"))
+        .cookie(DefaultCookie::new("second", "replacement"))
         .to_http_request();
 
     assert_eq!(
@@ -63,13 +63,13 @@ fn both_cookie_versions_share_headers() {
         "first=replacement; second=replacement; third=other"
     );
 
-    let legacy = req.cookies().unwrap();
-    assert_eq!(legacy.len(), 3);
+    let default_cookies = req.cookies().unwrap();
+    assert_eq!(default_cookies.len(), 3);
     assert_eq!(req.cookie_0_18("first").unwrap().value(), "replacement");
     assert_eq!(req.cookie_0_18("second").unwrap().value(), "replacement");
 
     let res = HttpResponse::Ok()
-        .cookie(LegacyCookie::new("legacy", "a"))
+        .cookie(DefaultCookie::new("legacy", "a"))
         .cookie_0_18(Cookie::new("current", "b"))
         .finish();
 

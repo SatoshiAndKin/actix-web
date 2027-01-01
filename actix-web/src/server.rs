@@ -355,12 +355,6 @@ where
     ///
     /// # Connection Types
     /// - `actix_tls::accept::openssl::TlsStream<actix_web::rt::net::TcpStream>` when using OpenSSL.
-    /// - `actix_tls::accept::rustls_0_20::TlsStream<actix_web::rt::net::TcpStream>` when using
-    ///   Rustls v0.20.
-    /// - `actix_tls::accept::rustls_0_21::TlsStream<actix_web::rt::net::TcpStream>` when using
-    ///   Rustls v0.21.
-    /// - `actix_tls::accept::rustls_0_22::TlsStream<actix_web::rt::net::TcpStream>` when using
-    ///   Rustls v0.22.
     /// - `actix_tls::accept::rustls_0_23::TlsStream<actix_web::rt::net::TcpStream>` when using
     ///   Rustls v0.23.
     /// - `actix_web::rt::net::TcpStream` when no encryption is used.
@@ -555,64 +549,14 @@ where
         Ok(self)
     }
 
-    /// Resolves socket address(es) and binds server to created listener(s) for TLS connections
-    /// using Rustls v0.20.
-    ///
-    /// See [`bind()`](Self::bind()) for more details on `addrs` argument.
-    ///
-    /// The "http/1.1" ALPN protocol is added to any configured ones. The "h2" protocol is also
-    /// added when the `http2` feature is enabled.
-    #[cfg(feature = "rustls-0_20")]
+    /// Binds TLS listeners using Rustls v0.23. See [`Self::bind_rustls_0_23`].
+    #[cfg(feature = "rustls")]
     pub fn bind_rustls<A: net::ToSocketAddrs>(
-        mut self,
+        self,
         addrs: A,
-        config: actix_tls::accept::rustls_0_20::reexports::ServerConfig,
+        config: actix_tls::accept::rustls_0_23::reexports::ServerConfig,
     ) -> io::Result<Self> {
-        let sockets = bind_addrs(addrs, self.backlog)?;
-        for lst in sockets {
-            self = self.listen_rustls_0_20_inner(lst, config.clone())?;
-        }
-        Ok(self)
-    }
-
-    /// Resolves socket address(es) and binds server to created listener(s) for TLS connections
-    /// using Rustls v0.21.
-    ///
-    /// See [`bind()`](Self::bind()) for more details on `addrs` argument.
-    ///
-    /// The "http/1.1" ALPN protocol is added to any configured ones. The "h2" protocol is also
-    /// added when the `http2` feature is enabled.
-    #[cfg(feature = "rustls-0_21")]
-    pub fn bind_rustls_021<A: net::ToSocketAddrs>(
-        mut self,
-        addrs: A,
-        config: actix_tls::accept::rustls_0_21::reexports::ServerConfig,
-    ) -> io::Result<Self> {
-        let sockets = bind_addrs(addrs, self.backlog)?;
-        for lst in sockets {
-            self = self.listen_rustls_0_21_inner(lst, config.clone())?;
-        }
-        Ok(self)
-    }
-
-    /// Resolves socket address(es) and binds server to created listener(s) for TLS connections
-    /// using Rustls v0.22.
-    ///
-    /// See [`bind()`](Self::bind()) for more details on `addrs` argument.
-    ///
-    /// The "http/1.1" ALPN protocol is added to any configured ones. The "h2" protocol is also
-    /// added when the `http2` feature is enabled.
-    #[cfg(feature = "rustls-0_22")]
-    pub fn bind_rustls_0_22<A: net::ToSocketAddrs>(
-        mut self,
-        addrs: A,
-        config: actix_tls::accept::rustls_0_22::reexports::ServerConfig,
-    ) -> io::Result<Self> {
-        let sockets = bind_addrs(addrs, self.backlog)?;
-        for lst in sockets {
-            self = self.listen_rustls_0_22_inner(lst, config.clone())?;
-        }
-        Ok(self)
+        self.bind_rustls_0_23(addrs, config)
     }
 
     /// Resolves socket address(es) and binds server to created listener(s) for TLS connections
@@ -810,271 +754,14 @@ where
         Ok(self)
     }
 
-    /// Binds to existing listener for accepting incoming TLS connection requests using Rustls
-    /// v0.20.
-    ///
-    /// See [`listen()`](Self::listen) for more details on the `lst` argument.
-    ///
-    /// The "http/1.1" ALPN protocol is added to any configured ones. The "h2" protocol is also
-    /// added when the `http2` feature is enabled.
-    #[cfg(feature = "rustls-0_20")]
+    /// Accepts TLS connections using Rustls v0.23. See [`Self::listen_rustls_0_23`].
+    #[cfg(feature = "rustls")]
     pub fn listen_rustls(
         self,
         lst: net::TcpListener,
-        config: actix_tls::accept::rustls_0_20::reexports::ServerConfig,
+        config: actix_tls::accept::rustls_0_23::reexports::ServerConfig,
     ) -> io::Result<Self> {
-        self.listen_rustls_0_20_inner(lst, config)
-    }
-
-    /// Binds to existing listener for accepting incoming TLS connection requests using Rustls
-    /// v0.21.
-    ///
-    /// See [`listen()`](Self::listen()) for more details on the `lst` argument.
-    ///
-    /// The "http/1.1" ALPN protocol is added to any configured ones. The "h2" protocol is also
-    /// added when the `http2` feature is enabled.
-    #[cfg(feature = "rustls-0_21")]
-    pub fn listen_rustls_0_21(
-        self,
-        lst: net::TcpListener,
-        config: actix_tls::accept::rustls_0_21::reexports::ServerConfig,
-    ) -> io::Result<Self> {
-        self.listen_rustls_0_21_inner(lst, config)
-    }
-
-    #[cfg(feature = "rustls-0_20")]
-    fn listen_rustls_0_20_inner(
-        mut self,
-        lst: net::TcpListener,
-        config: actix_tls::accept::rustls_0_20::reexports::ServerConfig,
-    ) -> io::Result<Self> {
-        let factory = self.factory.clone();
-        let cfg = Arc::clone(&self.config);
-        let addr = lst.local_addr().unwrap();
-        self.sockets.push(Socket {
-            addr,
-            scheme: "https",
-        });
-
-        let on_connect_fn = self.on_connect_fn.clone();
-        let graceful_shutdown_signal = self.graceful_shutdown_signal.clone();
-
-        self.builder =
-            self.builder
-                .listen(format!("actix-web-service-{}", addr), lst, move || {
-                    let c = cfg.lock().unwrap();
-                    let host = c.host.clone().unwrap_or_else(|| format!("{}", addr));
-                    let shutdown_signal = graceful_shutdown_signal.clone();
-
-                    let mut svc = HttpService::build()
-                        .graceful_shutdown_signal(move || {
-                            let signal = shutdown_signal.clone();
-                            async move { signal.notified().await }
-                        })
-                        .keep_alive(c.keep_alive)
-                        .client_request_timeout(c.client_request_timeout)
-                        .h1_allow_half_closed(c.h1_allow_half_closed)
-                        .client_disconnect_timeout(c.client_disconnect_timeout);
-
-                    if let Some(enabled) = c.tcp_nodelay {
-                        svc = svc.tcp_nodelay(enabled);
-                    }
-
-                    if let Some(size) = c.h1_write_buffer_size {
-                        svc = svc.h1_write_buffer_size(size);
-                    }
-
-                    if let Some(val) = c.h2_initial_window_size {
-                        svc = svc.h2_initial_window_size(val);
-                    }
-
-                    if let Some(val) = c.h2_initial_connection_window_size {
-                        svc = svc.h2_initial_connection_window_size(val);
-                    }
-
-                    if let Some(handler) = on_connect_fn.clone() {
-                        svc = svc
-                            .on_connect_ext(move |io: &_, ext: _| (handler)(io as &dyn Any, ext));
-                    };
-
-                    let fac = factory()
-                        .into_factory()
-                        .map_err(|err| err.into().error_response());
-
-                    let acceptor_config = match c.tls_handshake_timeout {
-                        Some(dur) => TlsAcceptorConfig::default().handshake_timeout(dur),
-                        None => TlsAcceptorConfig::default(),
-                    };
-
-                    svc.finish(map_config(fac, move |_| {
-                        AppConfig::new(true, host.clone(), addr)
-                    }))
-                    .rustls_with_config(config.clone(), acceptor_config)
-                })?;
-
-        Ok(self)
-    }
-
-    #[cfg(feature = "rustls-0_21")]
-    fn listen_rustls_0_21_inner(
-        mut self,
-        lst: net::TcpListener,
-        config: actix_tls::accept::rustls_0_21::reexports::ServerConfig,
-    ) -> io::Result<Self> {
-        let factory = self.factory.clone();
-        let cfg = Arc::clone(&self.config);
-        let addr = lst.local_addr().unwrap();
-        self.sockets.push(Socket {
-            addr,
-            scheme: "https",
-        });
-
-        let on_connect_fn = self.on_connect_fn.clone();
-        let graceful_shutdown_signal = self.graceful_shutdown_signal.clone();
-
-        self.builder =
-            self.builder
-                .listen(format!("actix-web-service-{}", addr), lst, move || {
-                    let c = cfg.lock().unwrap();
-                    let host = c.host.clone().unwrap_or_else(|| format!("{}", addr));
-                    let shutdown_signal = graceful_shutdown_signal.clone();
-
-                    let mut svc = HttpService::build()
-                        .graceful_shutdown_signal(move || {
-                            let signal = shutdown_signal.clone();
-                            async move { signal.notified().await }
-                        })
-                        .keep_alive(c.keep_alive)
-                        .client_request_timeout(c.client_request_timeout)
-                        .h1_allow_half_closed(c.h1_allow_half_closed)
-                        .client_disconnect_timeout(c.client_disconnect_timeout);
-
-                    if let Some(enabled) = c.tcp_nodelay {
-                        svc = svc.tcp_nodelay(enabled);
-                    }
-
-                    if let Some(size) = c.h1_write_buffer_size {
-                        svc = svc.h1_write_buffer_size(size);
-                    }
-
-                    if let Some(val) = c.h2_initial_window_size {
-                        svc = svc.h2_initial_window_size(val);
-                    }
-
-                    if let Some(val) = c.h2_initial_connection_window_size {
-                        svc = svc.h2_initial_connection_window_size(val);
-                    }
-
-                    if let Some(handler) = on_connect_fn.clone() {
-                        svc = svc
-                            .on_connect_ext(move |io: &_, ext: _| (handler)(io as &dyn Any, ext));
-                    };
-
-                    let fac = factory()
-                        .into_factory()
-                        .map_err(|err| err.into().error_response());
-
-                    let acceptor_config = match c.tls_handshake_timeout {
-                        Some(dur) => TlsAcceptorConfig::default().handshake_timeout(dur),
-                        None => TlsAcceptorConfig::default(),
-                    };
-
-                    svc.finish(map_config(fac, move |_| {
-                        AppConfig::new(true, host.clone(), addr)
-                    }))
-                    .rustls_021_with_config(config.clone(), acceptor_config)
-                })?;
-
-        Ok(self)
-    }
-
-    /// Binds to existing listener for accepting incoming TLS connection requests using Rustls
-    /// v0.22.
-    ///
-    /// See [`listen()`](Self::listen()) for more details on the `lst` argument.
-    ///
-    /// The "http/1.1" ALPN protocol is added to any configured ones. The "h2" protocol is also
-    /// added when the `http2` feature is enabled.
-    #[cfg(feature = "rustls-0_22")]
-    pub fn listen_rustls_0_22(
-        self,
-        lst: net::TcpListener,
-        config: actix_tls::accept::rustls_0_22::reexports::ServerConfig,
-    ) -> io::Result<Self> {
-        self.listen_rustls_0_22_inner(lst, config)
-    }
-
-    #[cfg(feature = "rustls-0_22")]
-    fn listen_rustls_0_22_inner(
-        mut self,
-        lst: net::TcpListener,
-        config: actix_tls::accept::rustls_0_22::reexports::ServerConfig,
-    ) -> io::Result<Self> {
-        let factory = self.factory.clone();
-        let cfg = Arc::clone(&self.config);
-        let addr = lst.local_addr().unwrap();
-        self.sockets.push(Socket {
-            addr,
-            scheme: "https",
-        });
-
-        let on_connect_fn = self.on_connect_fn.clone();
-        let graceful_shutdown_signal = self.graceful_shutdown_signal.clone();
-
-        self.builder =
-            self.builder
-                .listen(format!("actix-web-service-{}", addr), lst, move || {
-                    let c = cfg.lock().unwrap();
-                    let host = c.host.clone().unwrap_or_else(|| format!("{}", addr));
-                    let shutdown_signal = graceful_shutdown_signal.clone();
-
-                    let mut svc = HttpService::build()
-                        .graceful_shutdown_signal(move || {
-                            let signal = shutdown_signal.clone();
-                            async move { signal.notified().await }
-                        })
-                        .keep_alive(c.keep_alive)
-                        .client_request_timeout(c.client_request_timeout)
-                        .h1_allow_half_closed(c.h1_allow_half_closed)
-                        .client_disconnect_timeout(c.client_disconnect_timeout);
-
-                    if let Some(enabled) = c.tcp_nodelay {
-                        svc = svc.tcp_nodelay(enabled);
-                    }
-
-                    if let Some(size) = c.h1_write_buffer_size {
-                        svc = svc.h1_write_buffer_size(size);
-                    }
-
-                    if let Some(val) = c.h2_initial_window_size {
-                        svc = svc.h2_initial_window_size(val);
-                    }
-
-                    if let Some(val) = c.h2_initial_connection_window_size {
-                        svc = svc.h2_initial_connection_window_size(val);
-                    }
-
-                    if let Some(handler) = on_connect_fn.clone() {
-                        svc = svc
-                            .on_connect_ext(move |io: &_, ext: _| (handler)(io as &dyn Any, ext));
-                    };
-
-                    let fac = factory()
-                        .into_factory()
-                        .map_err(|err| err.into().error_response());
-
-                    let acceptor_config = match c.tls_handshake_timeout {
-                        Some(dur) => TlsAcceptorConfig::default().handshake_timeout(dur),
-                        None => TlsAcceptorConfig::default(),
-                    };
-
-                    svc.finish(map_config(fac, move |_| {
-                        AppConfig::new(true, host.clone(), addr)
-                    }))
-                    .rustls_0_22_with_config(config.clone(), acceptor_config)
-                })?;
-
-        Ok(self)
+        self.listen_rustls_0_23(lst, config)
     }
 
     /// Binds to existing listener for accepting incoming TLS connection requests using Rustls

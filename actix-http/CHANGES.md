@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use Rustls 0.23 through `rustls` or `rustls-0_23`. Remove the Rustls 0.20, 0.21, and 0.22 features and their service builders.
+
 ## 3.22.3
 
 - Fix `tokio-util` version requirement.

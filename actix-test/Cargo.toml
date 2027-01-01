@@ -34,14 +34,9 @@ allowed_external_types = [
 [features]
 default = []
 
-# TLS via Rustls v0.20
-rustls = ["rustls-0_20"]
-# TLS via Rustls v0.20
-rustls-0_20 = ["tls-rustls-0_20", "actix-http/rustls-0_20", "awc/rustls-0_20"]
-# TLS via Rustls v0.21
-rustls-0_21 = ["tls-rustls-0_21", "actix-http/rustls-0_21", "awc/rustls-0_21"]
-# TLS via Rustls v0.22
-rustls-0_22 = ["tls-rustls-0_22", "actix-http/rustls-0_22", "awc/rustls-0_22-webpki-roots"]
+# TLS via Rustls v0.23
+rustls = ["rustls-0_23"]
+
 # TLS via Rustls v0.23
 rustls-0_23 = ["tls-rustls-0_23", "actix-http/rustls-0_23", "awc/rustls-0_23-webpki-roots"]
 
@@ -64,10 +59,7 @@ serde = { version = "1", features = ["derive"] }
 sonic-rs = "0.5.12"
 serde_urlencoded = "0.7"
 tls-openssl = { package = "openssl", version = "0.10.55", optional = true }
-tls-rustls-0_20 = { package = "rustls", version = "0.20", optional = true }
-tls-rustls-0_21 = { package = "rustls", version = "0.21", optional = true }
-tls-rustls-0_22 = { package = "rustls", version = "0.22", optional = true }
-tls-rustls-0_23 = { package = "rustls", version = "0.23", default-features = false, optional = true }
+tls-rustls-0_23 = { package = "rustls", version = "0.23.46", default-features = false, optional = true }
 tokio = { version = "1.38.2", features = ["sync"] }
 
 [dev-dependencies]
